@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: spring-ventas
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://mongo-catalogo:27017/munay_catalogo}
+    redis:
+      host: ${REDIS_HOST:redis-stock}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+odoo:
+  enabled: ${ODOO_ENABLED:false}
+  url: ${ODOO_URL:http://odoo-app:8069}
+  db: ${ODOO_DB:munay_erp}
+  username: ${ODOO_USER:admin@munay.com}
+  password: ${ODOO_PASSWORD:admin123}

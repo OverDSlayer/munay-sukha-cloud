@@ -1,0 +1,68 @@
+backend:
+  image: overdslayer/munay-spring-ventas:v1
+  replicas: 1
+  port: 8080
+  hpa:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 50
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+frontend:
+  image: overdslayer/munay-frontend:v1
+  replicas: 1
+  port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+mongo:
+  image: mongo:7.0
+  storageSize: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+redis:
+  image: redis:7.2-alpine
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+spark:
+  image: overdslayer/munay-spark-etl:v1
+  schedule: "0 2 * * *"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 384Mi
+    limits:
+      cpu: 1000m
+      memory: 768Mi
+
+odoo:
+  enabled: false
+  image: odoo:16.0
+  postgresImage: postgres:15-alpine
+  dbName: munay_erp
+  user: admin@munay.com
+  password: admin123

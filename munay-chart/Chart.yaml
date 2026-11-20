@@ -1,0 +1,6 @@
+apiVersion: v2
+name: munay-sukha
+description: Plataforma E-Commerce Cloud-Native Munay & Sukha (Microservicios, Redis, MongoDB, Spark, Odoo)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

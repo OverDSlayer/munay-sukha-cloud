@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: munay-spark-etl
+spec:
+  schedule: {{ .Values.spark.schedule | quote }}
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 600
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: spark-etl
+              image: {{ .Values.spark.image }}
+              imagePullPolicy: Always
+              env:
+                - name: MONGO_URI
+                  value: "mongodb://mongo-catalogo:27017/"
+                - name: MONGO_DB
+                  value: "munay_catalogo"
+                - name: REDIS_HOST
+                  value: "redis-stock"
+                - name: REDIS_PORT
+                  value: "6379"
+              resources:
+                {{- toYaml .Values.spark.resources | nindent 16 }}

@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis-stock
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis-stock
+  template:
+    metadata:
+      labels:
+        app: redis-stock
+    spec:
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          ports:
+            - containerPort: 6379
+          resources:
+            {{- toYaml .Values.redis.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-stock
+spec:
+  selector:
+    app: redis-stock
+  ports:
+    - port: 6379
+      targetPort: 6379
