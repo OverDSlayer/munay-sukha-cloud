@@ -287,3 +287,21 @@
         transform: translateY(0);
     }
 }
+
+.ia-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1a4d8f;
+  background: linear-gradient(90deg, #e8f0fe, #f3e8fd);
+  border: 1px solid #c6d7f7;
+
+  &.local {
+    color: #2e6b3a;
+    background: #eaf5ec;
+    border-color: #c4e2ca;
+  }
+}

@@ -2,7 +2,9 @@ package com.munaysukha.ventas.controller;
 
 import com.munaysukha.ventas.dto.ItemRequest;
 import com.munaysukha.ventas.dto.PedidoRequest;
+import com.munaysukha.ventas.model.PedidoDoc;
 import com.munaysukha.ventas.model.ProductoDoc;
+import com.munaysukha.ventas.repository.PedidoRepository;
 import com.munaysukha.ventas.repository.ProductoRepository;
 import com.munaysukha.ventas.service.OdooXmlRpcService;
 import com.munaysukha.ventas.service.StockRedisService;
@@ -23,6 +25,7 @@ import java.util.*;
 public class VentasController {
 
     private final ProductoRepository productoRepository;
+    private final PedidoRepository pedidoRepository;
     private final StockRedisService stockRedisService;
     private final OdooXmlRpcService odooXmlRpcService;
     private final MeterRegistry meterRegistry;
@@ -81,6 +84,28 @@ public class VentasController {
         String estadoOdoo = odooXmlRpcService.registrarOrdenEnOdoo(codigoQr, ciudad, total);
         ventasExitosasCounter.increment();
 
+        // Persistimos el pedido en MongoDB para "Mis Pedidos" y para la analitica de Spark
+        List<PedidoDoc.Linea> lineas = new ArrayList<>();
+        for (ItemRequest item : request.getItems()) {
+            int cant = (item.getCantidad() != null && item.getCantidad() > 0) ? item.getCantidad() : 1;
+            ProductoDoc p = productoRepository.findById(item.getProductoId()).orElse(null);
+            PedidoDoc.ProductoResumen resumen = new PedidoDoc.ProductoResumen(
+                    item.getProductoId(),
+                    p != null ? p.getNombre() : "Producto " + item.getProductoId(),
+                    p != null ? p.getPrecio() : 0.0);
+            lineas.add(new PedidoDoc.Linea(cant, resumen));
+        }
+        pedidoRepository.save(PedidoDoc.builder()
+                .id(codigoQr)
+                .fechaCreacion(Instant.now())
+                .estado("PAGADO")
+                .direccionEnvio(request.getDireccionEnvio())
+                .ciudad(ciudad)
+                .total(total)
+                .odooSync(estadoOdoo)
+                .items(lineas)
+                .build());
+
         Map<String, Object> respuesta = new LinkedHashMap<>();
         respuesta.put("estado", "PAGADO_QR_SIMULADO");
         respuesta.put("codigoOperacion", codigoQr);
@@ -88,6 +113,21 @@ public class VentasController {
         respuesta.put("odooSync", estadoOdoo);
         respuesta.put("timestamp", Instant.now().toString());
         return ResponseEntity.ok(respuesta);
+    }
+
+    @GetMapping({"/api/pedidos", "/api/pedidos/mis-pedidos"})
+    public List<PedidoDoc> listarPedidos() {
+        return pedidoRepository.findTop50ByOrderByFechaCreacionDesc();
+    }
+
+    @PutMapping("/api/pedidos/{id}/estado")
+    public ResponseEntity<?> actualizarEstado(@PathVariable String id, @RequestParam String estado) {
+        return pedidoRepository.findById(id)
+                .map(p -> {
+                    p.setEstado(estado);
+                    return ResponseEntity.ok((Object) pedidoRepository.save(p));
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping("/api/ventas/reset-stock")

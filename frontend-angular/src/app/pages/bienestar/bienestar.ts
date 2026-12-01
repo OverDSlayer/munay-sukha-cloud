@@ -25,6 +25,7 @@ export class BienestarComponent implements OnInit {
   mensajeDieta: string = ''; // Este ahora lo llenará la IA
   mostrarResultado: boolean = false;
   cargandoIA: boolean = false; // <-- Para mostrar un loader en tu HTML
+  fuenteIA: string = '';        // 'gemini-cloud-run' o 'reglas-locales'
 
   // Datos
   allProducts: Producto[] = [];
@@ -92,12 +93,15 @@ export class BienestarComponent implements OnInit {
     Nuestro catálogo actual es: ${catalogo}. 
     Actúa como un experto en bienestar, dale un mensaje alentador muy breve y dime cuáles 3 productos de este catálogo exacto le recomiendas.`;
 
-    // Llamada a tu backend en Java (Ajusta el puerto y la URL según tu proyecto)
-    this.http.post<any>('http://localhost:8080/api/ia/recomendar', { texto: prompt })
+    // Ruta relativa: el Ingress (Minikube o GKE) la envía a spring-ventas,
+    // que a su vez invoca al microservicio de IA en Cloud Run (Gemini).
+    this.fuenteIA = '';
+    this.http.post<any>('/api/ia/recomendar', { texto: prompt })
       .subscribe({
         next: (respuesta) => {
           // La IA te devuelve el mensaje motivador
           this.mensajeDieta = respuesta.mensaje;
+          this.fuenteIA = respuesta.fuente || '';
 
           // La IA o tu backend te devuelve los nombres de los productos recomendados
           const nombresRecomendados = respuesta.nombresProductosIA || [];

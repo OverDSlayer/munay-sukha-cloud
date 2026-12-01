@@ -30,3 +30,7 @@ odoo:
   db: ${ODOO_DB:munay_erp}
   username: ${ODOO_USER:admin@munay.com}
   password: ${ODOO_PASSWORD:admin123}
+
+ia:
+  # URL del servicio ia-recomendador en Cloud Run. Vacio = usa recomendaciones locales.
+  service-url: ${IA_SERVICE_URL:}

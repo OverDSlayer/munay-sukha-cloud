@@ -1,0 +1,43 @@
+# Valores para Google Kubernetes Engine (Autopilot).
+# Los scripts de scripts/gcp/ reemplazan PROJECT_ID / REGION y la URL de la IA con --set.
+gke:
+  enabled: true
+
+ingress:
+  className: gce
+
+serviceAccount:
+  name: spring-ventas
+  gcpServiceAccount: munay-backend@PROJECT_ID.iam.gserviceaccount.com
+
+ia:
+  serviceUrl: ""
+
+backend:
+  image: REGION-docker.pkg.dev/PROJECT_ID/munay/spring-ventas:latest
+  hpa:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 50
+  # Autopilot cobra por lo que pides: requests = limits
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 250m
+      memory: 512Mi
+
+frontend:
+  image: REGION-docker.pkg.dev/PROJECT_ID/munay/frontend:latest
+
+spark:
+  image: REGION-docker.pkg.dev/PROJECT_ID/munay/spark-etl:latest
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: 500m
+      memory: 1Gi

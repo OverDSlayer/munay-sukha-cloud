@@ -49,6 +49,8 @@
                     </div>
                     <div class="imc-message">
                         <p>{{ mensajeDieta }}</p>
+                        <span class="ia-badge" *ngIf="fuenteIA === 'gemini-cloud-run'">✨ Generado con Gemini · Google Cloud Run</span>
+                        <span class="ia-badge local" *ngIf="fuenteIA === 'reglas-locales'">🌿 Recomendación Munay</span>
                     </div>
                 </div>
 

@@ -1,0 +1,42 @@
+# Generador de trafico para la demo del autoescalado (HPA).
+# 3 pods consultan el catalogo sin parar y cada tanto hacen una compra.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: generador-carga
+  labels:
+    app: generador-carga
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: generador-carga
+  template:
+    metadata:
+      labels:
+        app: generador-carga
+    spec:
+      containers:
+        - name: carga
+          image: curlimages/curl:8.11.1
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              i=0
+              while true; do
+                curl -s -o /dev/null http://spring-ventas:8080/api/productos
+                i=$((i+1))
+                if [ $((i % 20)) -eq 0 ]; then
+                  ID=$(( (i / 20) % 5 + 1 ))
+                  curl -s -o /dev/null -X POST http://spring-ventas:8080/api/pedidos/checkout \
+                    -H 'Content-Type: application/json' \
+                    -d "{\"direccionEnvio\":\"Demo carga\",\"ciudad\":\"Piura\",\"total\":14.5,\"items\":[{\"productoId\":$ID,\"cantidad\":1}]}"
+                fi
+              done
+          resources:
+            requests:
+              cpu: 250m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 64Mi

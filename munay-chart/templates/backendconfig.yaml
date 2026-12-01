@@ -1,0 +1,13 @@
+{{- if .Values.gke.enabled }}
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: spring-ventas-hc
+spec:
+  healthCheck:
+    type: HTTP
+    requestPath: /actuator/health
+    port: {{ .Values.backend.port }}
+    checkIntervalSec: 10
+    timeoutSec: 5
+{{- end }}

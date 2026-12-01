@@ -196,6 +196,20 @@ data:
           "title": "Memoria JVM Heap Usada por Pod (MB)",
           "gridPos": { "h": 8, "w": 24, "x": 0, "y": 13 },
           "targets": [{ "expr": "sum by (pod) (jvm_memory_used_bytes{job=\"spring-ventas\", area=\"heap\"}) / 1024 / 1024", "legendFormat": "{{pod}}", "refId": "A" }]
+        },
+        {
+          "id": 7,
+          "type": "stat",
+          "title": "Recomendaciones IA (Gemini en Cloud Run)",
+          "gridPos": { "h": 6, "w": 12, "x": 0, "y": 21 },
+          "targets": [{ "expr": "sum(munay_ia_recomendaciones_total{fuente=\"gemini-cloud-run\"}) or vector(0)", "refId": "A" }]
+        },
+        {
+          "id": 8,
+          "type": "stat",
+          "title": "Recomendaciones de Respaldo (reglas locales)",
+          "gridPos": { "h": 6, "w": 12, "x": 12, "y": 21 },
+          "targets": [{ "expr": "sum(munay_ia_recomendaciones_total{fuente=\"reglas-locales\"}) or vector(0)", "refId": "A" }]
         }
       ]
     }

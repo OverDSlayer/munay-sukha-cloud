@@ -1,3 +1,22 @@
+# --- Google Cloud (GKE) -----------------------------------------------
+# En Minikube se queda en false. values-gke.yaml lo activa.
+gke:
+  enabled: false
+
+ingress:
+  # nginx en Minikube, gce en GKE (Load Balancer HTTP de Google Cloud)
+  className: nginx
+
+# Cuenta de servicio de Kubernetes del backend. En GKE se enlaza con una
+# cuenta de servicio de Google mediante Workload Identity (sin llaves JSON).
+serviceAccount:
+  name: spring-ventas
+  gcpServiceAccount: ""
+
+# Microservicio de IA (Cloud Run + Gemini). Vacio = recomendaciones locales.
+ia:
+  serviceUrl: ""
+
 backend:
   image: overdslayer/munay-spring-ventas:v1
   replicas: 1

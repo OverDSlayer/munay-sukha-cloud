@@ -16,6 +16,7 @@ spec:
         prometheus.io/path: "/actuator/prometheus"
         prometheus.io/port: "{{ .Values.backend.port }}"
     spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
       containers:
         - name: spring-ventas
           image: {{ .Values.backend.image }}
@@ -29,6 +30,8 @@ spec:
               value: "redis-stock"
             - name: REDIS_PORT
               value: "6379"
+            - name: IA_SERVICE_URL
+              value: {{ .Values.ia.serviceUrl | quote }}
             - name: ODOO_ENABLED
               value: "{{ .Values.odoo.enabled }}"
             - name: ODOO_URL
@@ -58,6 +61,11 @@ apiVersion: v1
 kind: Service
 metadata:
   name: spring-ventas
+  {{- if .Values.gke.enabled }}
+  annotations:
+    # Health check del Load Balancer de Google apuntando a Actuator
+    cloud.google.com/backend-config: '{"default": "spring-ventas-hc"}'
+  {{- end }}
 spec:
   selector:
     app: spring-ventas
